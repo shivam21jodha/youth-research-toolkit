@@ -1,0 +1,31 @@
+id,status,arm,source,screened,eligible,consent,enrolled,baseline,m3_done,m6_done,last_contact,notes
+P001,Completed,Control,Clinic,2026-05-27,Yes,Complete,2026-05-31,2026-06-02,2026-09-04,2026-12-03,2026-12-03,
+P002,Completed,Intervention,School,2026-06-02,Yes,Complete,2026-06-06,2026-06-07,2026-09-14,2026-12-10,2026-12-10,
+P003,Completed,Control,School,2026-06-03,Yes,Complete,2026-06-09,2026-06-10,2026-09-04,2026-12-06,2026-12-06,
+P004,Active,Intervention,School,2026-06-15,Yes,Complete,2026-06-18,2026-06-23,2026-09-26,,2026-12-04,6-month session booked
+P005,Active,Intervention,Clinic,2026-06-17,Yes,Complete,2026-06-22,2026-06-23,2026-09-21,,2026-12-09,6-month session booked
+P006,Active,Intervention,School,2026-06-21,Yes,Complete,2026-06-26,2026-06-29,2026-09-24,,2026-12-11,Reminder sent
+P007,Lost to follow-up,Control,Clinic,2026-06-24,Yes,Complete,2026-06-29,2026-07-02,2026-10-07,,2026-10-17,"3 reminders sent, no reply"
+P008,Active,Intervention,School,2026-07-01,Yes,Complete,2026-07-08,2026-07-12,2026-10-17,,2026-11-05,Phone number may have changed
+P009,Active,Intervention,Community partner,2026-07-19,Yes,Complete,2026-07-28,2026-08-02,2026-11-08,,2026-12-01,
+P010,Withdrawn,Control,Clinic,2026-07-19,Yes,Complete,2026-07-24,2026-07-26,2026-10-21,,2026-11-10,"Withdrew: exam stress, data kept as consented"
+P011,Active,Control,Clinic,2026-08-01,Yes,Complete,2026-08-07,2026-08-10,2026-11-16,,2026-12-06,
+P012,Lost to follow-up,Intervention,Community partner,2026-08-04,Yes,Complete,2026-08-07,2026-08-10,2026-11-06,,2026-11-16,"3 reminders sent, no reply"
+P013,Active,Intervention,Community partner,2026-08-05,Yes,Complete,2026-08-09,2026-08-10,2026-11-13,,2026-12-10,
+P014,Active,Control,School,2026-08-06,Yes,Complete,2026-08-10,2026-08-15,2026-11-10,,2026-11-25,
+P015,Withdrawn,Intervention,School,2026-08-09,Yes,Complete,2026-08-12,2026-08-14,2026-11-15,,2026-12-05,"Withdrew: exam stress, data kept as consented"
+P016,Active,Intervention,Social media,2026-08-16,Yes,Complete,2026-08-23,2026-08-28,2026-11-30,,2026-11-26,
+P017,Active,Intervention,School,2026-08-18,Yes,Complete,2026-08-22,2026-08-27,,,2026-12-08,Window passed; ask PI whether late data can be used
+P018,Active,Control,Social media,2026-08-29,Yes,Complete,2026-09-06,2026-09-10,,,2026-12-01,Reminder sent
+P019,Active,Control,School,2026-09-05,Yes,Complete,2026-09-12,2026-09-13,,,2026-11-29,Reminder sent
+P020,Active,Intervention,Clinic,2026-09-11,Yes,Complete,2026-09-21,2026-09-23,,,2026-12-13,Session offered
+P021,Active,Intervention,Social media,2026-09-13,Yes,Complete,2026-09-21,2026-09-26,,,2026-12-02,Session offered
+P022,Active,Control,School,2026-09-19,Yes,Complete,2026-09-23,2026-09-27,,,2026-12-12,Session offered
+P023,Not eligible,,Community partner,2026-10-29,No,,,,,,,Not enrolled in a participating school
+P024,Declined,,Community partner,2026-11-10,Yes,Declined,,,,,,Teen did not want to take part
+P025,Not eligible,,School,2026-11-19,No,,,,,,,Outside age range
+P026,Not eligible,,Clinic,2026-11-22,No,,,,,,,Outside age range
+P027,Declined,,School,2026-11-29,Yes,Declined,,,,,,Teen did not want to take part
+P028,Active,Intervention,Clinic,2026-11-30,Yes,Complete,2026-12-05,,,,2026-12-14,Baseline session to schedule
+P029,Active,Control,School,2026-12-02,Yes,Complete,2026-12-07,,,,2026-12-14,Baseline session to schedule
+P030,Screening,,School,2026-12-13,,,,,,,,Eligibility call booked

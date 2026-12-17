@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study participant tracker</title>
+<meta name="description" content="A working participant tracker for a 6-month youth study: visit due dates, follow-up flags, the recruitment funnel and retention by study arm. Made-up sample data you can edit in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Spectral:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
+.kpi{background:var(--card);border-radius:10px;padding:14px 16px}
+.kpi b{display:block;font:500 40px/1.05 Spectral,Georgia,serif}
+.kpi.hot b{color:var(--acc)}
+.kpi span{font-size:14px;color:var(--soft)}
+.two{display:grid;gap:20px}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.flag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.f-miss{background:var(--warnbg);color:var(--warn)}
+.f-over{background:var(--warnbg);color:var(--warn)}
+.f-nc{background:var(--amberbg);color:var(--amber)}
+.f-soon{background:var(--accbg);color:var(--acc)}
+.f-ok{background:var(--okbg);color:var(--ok)}
+.act{display:grid;gap:10px}
+.act div{display:grid;grid-template-columns:4em minmax(0,1fr);gap:4px 12px;background:var(--card);border-radius:10px;padding:12px 14px}
+.act div p{margin:0;grid-column:2}
+.act b{font-size:15px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+td button{min-height:36px;padding:0 10px;font-size:14px}
+dialog{border:0;border-radius:14px;padding:0;width:min(640px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0/.35)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+dialog form{padding:20px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 14px}
+.grid2 label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--soft)}
+.dlgbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
+.banner{background:var(--amberbg);color:var(--ink);border-radius:10px;padding:10px 14px;font-size:14px;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap"><b>Shivam Singh Jodha</b><a href="index.html">Toolkit</a><a href="map.html">Research map</a><a href="tracker.html" aria-current="page">Participant tracker</a></div></div>
+<main class="wrap">
+<div class="hero">
+<h1 id="headline">Study participant tracker</h1>
+<p class="lede">A working tracker for a 6-month youth study with two arms. It works out each participant's next visit, flags anyone overdue or out of contact, and keeps the recruitment funnel and retention up to date.</p>
+<p class="banner">Made-up sample data, no real people. Dates are moved so the sample always looks current. Try it: press Edit on any row and change a date or status. Your changes stay in this browser only.</p>
+<div class="kpis">
+<div class="kpi hot"><b id="kNeed">0</b><span>active participants need action now</span></div>
+<div class="kpi"><b id="kEnr">0</b><span>enrolled, of <b id="kScr" style="display:inline;font:inherit">0</b> screened</span></div>
+<div class="kpi"><b id="kAct">0</b><span>active in follow-up</span></div>
+<div class="kpi"><b id="kRet">0%</b><span>retained across both arms</span></div>
+</div>
+<nav class="scroll" aria-label="Sections"><a href="#action">Need action</a><a href="#funnel">Funnel and retention</a><a href="#all">All participants</a><a href="#rules">Visit rules</a><a href="#excel">Excel version</a></nav>
+</div>
+
+<section id="action">
+<h2 id="actTitle">Who needs action now</h2>
+<div class="two">
+<div class="act" id="actList"></div>
+<div class="card">
+<h3 style="margin-top:0">Flags among active participants</h3>
+<div class="bars" id="flagBars"></div>
+<p class="note">Red needs action today. "Due soon" means a visit falls in the next 14 days: book it and send a reminder.</p>
+</div>
+</div>
+</section>
+
+<section id="funnel">
+<h2 id="funTitle">Recruitment funnel and retention</h2>
+<div class="two">
+<div class="card"><h3 style="margin-top:0">From screening to the 6-month visit</h3><div class="bars" id="funBars"></div></div>
+<div class="card"><h3 style="margin-top:0">Retention by study arm</h3>
+<table><thead><tr><th>Arm</th><th>Enrolled</th><th>Withdrawn</th><th>Lost</th><th>Retained</th></tr></thead><tbody id="retRows"></tbody></table>
+<p class="note">Retained means enrolled and not withdrawn or lost to follow-up. If one arm loses more people than the other, the comparison between arms can be biased, so the PI should hear about it early.</p></div>
+</div>
+</section>
+
+<section id="all">
+<h2>All participants</h2>
+<div class="filters">
+<label class="f">Status<select id="fS"></select></label>
+<label class="f">Arm<select id="fA"></select></label>
+<label class="f">Flag<select id="fF"></select></label>
+</div>
+<div class="tools"><button class="pri" id="add" type="button">Add participant</button><button id="csv" type="button">Download CSV</button><button id="reset" type="button">Reset sample data</button></div>
+<p class="note" id="cnt"></p>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Status</th><th>Flag</th><th>Next visit</th><th>Days</th><th>Arm</th><th>Recruited via</th><th>Last contact</th><th>Notes</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+
+<section id="rules">
+<h2>Visit rules the tracker follows</h2>
+<ul class="tight">
+<li><b>Baseline</b> is due 7 days after enrolment. <b>3-month</b> visit: baseline + 91 days. <b>6-month</b> visit: baseline + 182 days.</li>
+<li>The next visit is the first one not yet done. Flags apply to active participants only.</li>
+<li><b>Overdue</b>: the visit date has passed. <b>Missed window</b>: more than 14 days late; ask the PI whether late data can be used and log a protocol deviation.</li>
+<li><b>No contact 30+ days</b>: nobody has reached the participant in a month; check contact details before the next visit falls due.</li>
+<li><b>Due soon</b>: within 14 days. <b>On track</b>: everything else.</li>
+</ul>
+</section>
+
+<section id="excel">
+<h2>Excel version</h2>
+<p>The same tracker as a spreadsheet, with the rules written as formulas, dropdowns for status and arm, and an overview sheet with the funnel, flags and retention. It opens in Excel or Google Sheets.</p>
+<p><a class="btn pri" href="tracker.xlsx">Download the tracker (.xlsx)</a></p>
+</section>
+</main>
+<footer><div class="wrap">Shivam Singh Jodha · <a href="https://github.com/shivam21jodha/youth-research-toolkit">Source code and data</a> · <a href="https://www.linkedin.com/in/shivam21jodha">LinkedIn</a></div></footer>
+
+<dialog id="dlg"><form method="dialog" id="frm">
+<h2 id="dlgT" style="font-size:26px">Edit participant</h2>
+<div class="grid2" id="dlgFields"></div>
+<div class="dlgbtns"><button type="button" id="del">Delete</button><button type="button" id="cancel">Cancel</button><button class="pri" type="submit" id="ok">Save</button></div>
+</form></dialog>
+
+<script id="sample" type="application/json">/*DATA:participants*/[{"id":"P001","status":"Completed","arm":"Control","source":"Clinic","screened":"2026-05-27","eligible":"Yes","consent":"Complete","enrolled":"2026-05-31","baseline":"2026-06-02","m3_done":"2026-09-04","m6_done":"2026-12-03","last_contact":"2026-12-03","notes":""},{"id":"P002","status":"Completed","arm":"Intervention","source":"School","screened":"2026-06-02","eligible":"Yes","consent":"Complete","enrolled":"2026-06-06","baseline":"2026-06-07","m3_done":"2026-09-14","m6_done":"2026-12-10","last_contact":"2026-12-10","notes":""},{"id":"P003","status":"Completed","arm":"Control","source":"School","screened":"2026-06-03","eligible":"Yes","consent":"Complete","enrolled":"2026-06-09","baseline":"2026-06-10","m3_done":"2026-09-04","m6_done":"2026-12-06","last_contact":"2026-12-06","notes":""},{"id":"P004","status":"Active","arm":"Intervention","source":"School","screened":"2026-06-15","eligible":"Yes","consent":"Complete","enrolled":"2026-06-18","baseline":"2026-06-23","m3_done":"2026-09-26","m6_done":"","last_contact":"2026-12-04","notes":"6-month session booked"},{"id":"P005","status":"Active","arm":"Intervention","source":"Clinic","screened":"2026-06-17","eligible":"Yes","consent":"Complete","enrolled":"2026-06-22","baseline":"2026-06-23","m3_done":"2026-09-21","m6_done":"","last_contact":"2026-12-09","notes":"6-month session booked"},{"id":"P006","status":"Active","arm":"Intervention","source":"School","screened":"2026-06-21","eligible":"Yes","consent":"Complete","enrolled":"2026-06-26","baseline":"2026-06-29","m3_done":"2026-09-24","m6_done":"","last_contact":"2026-12-11","notes":"Reminder sent"},{"id":"P007","status":"Lost to follow-up","arm":"Control","source":"Clinic","screened":"2026-06-24","eligible":"Yes","consent":"Complete","enrolled":"2026-06-29","baseline":"2026-07-02","m3_done":"2026-10-07","m6_done":"","last_contact":"2026-10-17","notes":"3 reminders sent, no reply"},{"id":"P008","status":"Active","arm":"Intervention","source":"School","screened":"2026-07-01","eligible":"Yes","consent":"Complete","enrolled":"2026-07-08","baseline":"2026-07-12","m3_done":"2026-10-17","m6_done":"","last_contact":"2026-11-05","notes":"Phone number may have changed"},{"id":"P009","status":"Active","arm":"Intervention","source":"Community partner","screened":"2026-07-19","eligible":"Yes","consent":"Complete","enrolled":"2026-07-28","baseline":"2026-08-02","m3_done":"2026-11-08","m6_done":"","last_contact":"2026-12-01","notes":""},{"id":"P010","status":"Withdrawn","arm":"Control","source":"Clinic","screened":"2026-07-19","eligible":"Yes","consent":"Complete","enrolled":"2026-07-24","baseline":"2026-07-26","m3_done":"2026-10-21","m6_done":"","last_contact":"2026-11-10","notes":"Withdrew: exam stress, data kept as consented"},{"id":"P011","status":"Active","arm":"Control","source":"Clinic","screened":"2026-08-01","eligible":"Yes","consent":"Complete","enrolled":"2026-08-07","baseline":"2026-08-10","m3_done":"2026-11-16","m6_done":"","last_contact":"2026-12-06","notes":""},{"id":"P012","status":"Lost to follow-up","arm":"Intervention","source":"Community partner","screened":"2026-08-04","eligible":"Yes","consent":"Complete","enrolled":"2026-08-07","baseline":"2026-08-10","m3_done":"2026-11-06","m6_done":"","last_contact":"2026-11-16","notes":"3 reminders sent, no reply"},{"id":"P013","status":"Active","arm":"Intervention","source":"Community partner","screened":"2026-08-05","eligible":"Yes","consent":"Complete","enrolled":"2026-08-09","baseline":"2026-08-10","m3_done":"2026-11-13","m6_done":"","last_contact":"2026-12-10","notes":""},{"id":"P014","status":"Active","arm":"Control","source":"School","screened":"2026-08-06","eligible":"Yes","consent":"Complete","enrolled":"2026-08-10","baseline":"2026-08-15","m3_done":"2026-11-10","m6_done":"","last_contact":"2026-11-25","notes":""},{"id":"P015","status":"Withdrawn","arm":"Intervention","source":"School","screened":"2026-08-09","eligible":"Yes","consent":"Complete","enrolled":"2026-08-12","baseline":"2026-08-14","m3_done":"2026-11-15","m6_done":"","last_contact":"2026-12-05","notes":"Withdrew: exam stress, data kept as consented"},{"id":"P016","status":"Active","arm":"Intervention","source":"Social media","screened":"2026-08-16","eligible":"Yes","consent":"Complete","enrolled":"2026-08-23","baseline":"2026-08-28","m3_done":"2026-11-30","m6_done":"","last_contact":"2026-11-26","notes":""},{"id":"P017","status":"Active","arm":"Intervention","source":"School","screened":"2026-08-18","eligible":"Yes","consent":"Complete","enrolled":"2026-08-22","baseline":"2026-08-27","m3_done":"","m6_done":"","last_contact":"2026-12-08","notes":"Window passed; ask PI whether late data can be used"},{"id":"P018","status":"Active","arm":"Control","source":"Social media","screened":"2026-08-29","eligible":"Yes","consent":"Complete","enrolled":"2026-09-06","baseline":"2026-09-10","m3_done":"","m6_done":"","last_contact":"2026-12-01","notes":"Reminder sent"},{"id":"P019","status":"Active","arm":"Control","source":"School","screened":"2026-09-05","eligible":"Yes","consent":"Complete","enrolled":"2026-09-12","baseline":"2026-09-13","m3_done":"","m6_done":"","last_contact":"2026-11-29","notes":"Reminder sent"},{"id":"P020","status":"Active","arm":"Intervention","source":"Clinic","screened":"2026-09-11","eligible":"Yes","consent":"Complete","enrolled":"2026-09-21","baseline":"2026-09-23","m3_done":"","m6_done":"","last_contact":"2026-12-13","notes":"Session offered"},{"id":"P021","status":"Active","arm":"Intervention","source":"Social media","screened":"2026-09-13","eligible":"Yes","consent":"Complete","enrolled":"2026-09-21","baseline":"2026-09-26","m3_done":"","m6_done":"","last_contact":"2026-12-02","notes":"Session offered"},{"id":"P022","status":"Active","arm":"Control","source":"School","screened":"2026-09-19","eligible":"Yes","consent":"Complete","enrolled":"2026-09-23","baseline":"2026-09-27","m3_done":"","m6_done":"","last_contact":"2026-12-12","notes":"Session offered"},{"id":"P023","status":"Not eligible","arm":"","source":"Community partner","screened":"2026-10-29","eligible":"No","consent":"","enrolled":"","baseline":"","m3_done":"","m6_done":"","last_contact":"","notes":"Not enrolled in a participating school"},{"id":"P024","status":"Declined","arm":"","source":"Community partner","screened":"2026-11-10","eligible":"Yes","consent":"Declined","enrolled":"","baseline":"","m3_done":"","m6_done":"","last_contact":"","notes":"Teen did not want to take part"},{"id":"P025","status":"Not eligible","arm":"","source":"School","screened":"2026-11-19","eligible":"No","consent":"","enrolled":"","baseline":"","m3_done":"","m6_done":"","last_contact":"","notes":"Outside age range"},{"id":"P026","status":"Not eligible","arm":"","source":"Clinic","screened":"2026-11-22","eligible":"No","consent":"","enrolled":"","baseline":"","m3_done":"","m6_done":"","last_contact":"","notes":"Outside age range"},{"id":"P027","status":"Declined","arm":"","source":"School","screened":"2026-11-29","eligible":"Yes","consent":"Declined","enrolled":"","baseline":"","m3_done":"","m6_done":"","last_contact":"","notes":"Teen did not want to take part"},{"id":"P028","status":"Active","arm":"Intervention","source":"Clinic","screened":"2026-11-30","eligible":"Yes","consent":"Complete","enrolled":"2026-12-05","baseline":"","m3_done":"","m6_done":"","last_contact":"2026-12-14","notes":"Baseline session to schedule"},{"id":"P029","status":"Active","arm":"Control","source":"School","screened":"2026-12-02","eligible":"Yes","consent":"Complete","enrolled":"2026-12-07","baseline":"","m3_done":"","m6_done":"","last_contact":"2026-12-14","notes":"Baseline session to schedule"},{"id":"P030","status":"Screening","arm":"","source":"School","screened":"2026-12-13","eligible":"","consent":"","enrolled":"","baseline":"","m3_done":"","m6_done":"","last_contact":"","notes":"Eligibility call booked"}]/*END*/</script>
+<script>
+{
+const J=id=>JSON.parse(document.getElementById(id).textContent.replace(/^\s*\/\*DATA:\w+\*\//,'').replace(/\/\*END\*\/\s*$/,''));
+const SAMPLE=J('sample');
+const SAMPLE_DAY='2026-12-16', KEY='participant-tracker-v1';
+const DATES=['screened','enrolled','baseline','m3_done','m6_done','last_contact'];
+const STATUS=['Screening','Active','Completed','Withdrawn','Lost to follow-up','Not eligible','Declined'];
+const FIELDS=[['id','ID','text'],['status','Status',STATUS],['arm','Arm',['','Intervention','Control']],['source','Recruited via',['','School','Clinic','Community partner','Social media']],['screened','Screened on','date'],['eligible','Eligible',['','Yes','No']],['consent','Consent and assent',['','Pending','Complete','Declined']],['enrolled','Enrolled on','date'],['baseline','Baseline done','date'],['m3_done','3-month done','date'],['m6_done','6-month done','date'],['last_contact','Last contact','date'],['notes','Notes','text']];
+const STEP={'Missed window':'Ask the PI whether late data can be used, and log a protocol deviation.','Overdue':'Call today and book the visit; note each attempt.','No contact 30+ days':'Check contact details, try the parent or second contact, and log the attempt.','Due soon':'Book the visit and send a reminder.'};
+const CLS={'Missed window':'f-miss','Overdue':'f-over','No contact 30+ days':'f-nc','Due soon':'f-soon','On track':'f-ok','All follow-ups done':'f-ok'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const parse=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const iso=d=>d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:'';
+const add=(d,n)=>d?new Date(d.getFullYear(),d.getMonth(),d.getDate()+n):null;
+const today=(()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())})();
+const diff=(a,b)=>Math.round((a-b)/864e5);
+const fmt=d=>d?d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+
+function sample(){const shift=diff(today,parse(SAMPLE_DAY));return SAMPLE.map(r=>{const o={...r};DATES.forEach(k=>o[k]=r[k]?iso(add(parse(r[k]),shift)):'');return o})}
+let rows;try{rows=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+let edited=Array.isArray(rows);if(!edited)rows=sample();
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}};
+
+function calc(r){const o={next:null,days:null,flag:''};if(r.status!=='Active')return o;
+ const b=parse(r.baseline);o.next=!b?add(parse(r.enrolled),7):!r.m3_done?add(b,91):!r.m6_done?add(b,182):null;
+ if(!o.next){o.flag='All follow-ups done';return o}
+ o.days=diff(o.next,today);const lc=parse(r.last_contact);
+ o.flag=o.days<-14?'Missed window':o.days<0?'Overdue':(lc&&diff(today,lc)>30)?'No contact 30+ days':o.days<=14?'Due soon':'On track';return o}
+
+const NEED=['Missed window','Overdue','No contact 30+ days'];
+function bars(el,items,hi){const m=Math.max(1,...items.map(i=>i[1]));el.innerHTML=items.map(([l,n,c])=>`<div class="bar${hi&&hi(l)?' hi':''}"><span>${esc(l)}</span><div class="t"><i style="width:${100*n/m}%"></i></div><span>${n}</span></div>`).join('')}
+
+function render(){
+ const C=rows.map(r=>({r,...calc(r)}));
+ const act=C.filter(c=>c.r.status==='Active'),need=act.filter(c=>NEED.includes(c.flag)).sort((a,b)=>(a.days??0)-(b.days??0));
+ const scr=rows.filter(r=>r.screened).length,enr=rows.filter(r=>r.enrolled).length;
+ const wl=rows.filter(r=>r.enrolled&&(r.status==='Withdrawn'||r.status==='Lost to follow-up')).length;
+ $('kNeed').textContent=need.length;$('kEnr').textContent=enr;$('kScr').textContent=scr;$('kAct').textContent=act.length;$('kRet').textContent=enr?Math.round(100*(enr-wl)/enr)+'%':'0%';
+ $('actTitle').textContent=need.length?`${need.length} active participant${need.length>1?'s':''} need${need.length>1?'':'s'} action now`:'Nobody needs action right now';
+ $('actList').innerHTML=need.map(c=>`<div><b>${esc(c.r.id)}</b><span><span class="flag ${CLS[c.flag]}">${esc(c.flag)}</span> ${c.next?'visit was due '+fmt(c.next):''}</span><p>${esc(STEP[c.flag])}${c.r.notes?' Note: '+esc(c.r.notes):''}</p></div>`).join('')||'<p class="note">All active participants are on track.</p>';
+ bars($('flagBars'),['Missed window','Overdue','No contact 30+ days','Due soon','On track','All follow-ups done'].map(f=>[f,act.filter(c=>c.flag===f).length]),l=>NEED.includes(l));
+ const F=[['Screened',scr],['Eligible',rows.filter(r=>r.eligible==='Yes').length],['Consent and assent',rows.filter(r=>r.consent==='Complete').length],['Enrolled',enr],['Baseline done',rows.filter(r=>r.baseline).length],['3-month done',rows.filter(r=>r.m3_done).length],['6-month done',rows.filter(r=>r.m6_done).length]];
+ bars($('funBars'),F,l=>l==='Enrolled');
+ $('funTitle').textContent=`${enr} of ${scr} people screened are enrolled`;
+ $('retRows').innerHTML=['Intervention','Control'].map(a=>{const e=rows.filter(r=>r.arm===a&&r.enrolled),w=e.filter(r=>r.status==='Withdrawn').length,l=e.filter(r=>r.status==='Lost to follow-up').length;return `<tr><td>${a}</td><td>${e.length}</td><td>${w}</td><td>${l}</td><td><b>${e.length?Math.round(100*(e.length-w-l)/e.length)+'%':'none'}</b></td></tr>`}).join('');
+ const s=$('fS').value,a=$('fA').value,f=$('fF').value;
+ const list=C.filter(c=>(!s||c.r.status===s)&&(!a||c.r.arm===a)&&(!f||c.flag===f));
+ $('cnt').textContent=`Showing ${list.length} of ${rows.length} participants.`;
+ $('rows').innerHTML=list.map(c=>`<tr><td data-l="ID"><b>${esc(c.r.id)}</b></td><td data-l="Status">${esc(c.r.status)}</td><td data-l="Flag">${c.flag?`<span class="flag ${CLS[c.flag]}">${esc(c.flag)}</span>`:''}</td><td data-l="Next visit">${fmt(c.next)}</td><td data-l="Days">${c.days??''}</td><td data-l="Arm">${esc(c.r.arm)}</td><td data-l="Recruited via">${esc(c.r.source)}</td><td data-l="Last contact">${fmt(parse(c.r.last_contact))}</td><td data-l="Notes">${esc(c.r.notes)}</td><td><button type="button" data-id="${esc(c.r.id)}">Edit</button></td></tr>`).join('');
+}
+const opt=(id,vals,all)=>{$(id).innerHTML=`<option value="">${all}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join('')};
+opt('fS',STATUS,'All statuses');opt('fA',['Intervention','Control'],'Both arms');opt('fF',['Missed window','Overdue','No contact 30+ days','Due soon','On track','All follow-ups done'],'All flags');
+['fS','fA','fF'].forEach(id=>$(id).addEventListener('input',render));
+
+// edit dialog
+const dlg=$('dlg');let cur=null;
+$('dlgFields').innerHTML=FIELDS.map(([k,l,t])=>`<label>${l}${Array.isArray(t)?`<select name="${k}">${t.map(v=>`<option value="${esc(v)}">${esc(v||'Not set')}</option>`).join('')}</select>`:`<input name="${k}" type="${t}"${k==='id'?' required':''}>`}</label>`).join('');
+function open(r,isNew){cur={r,isNew};$('dlgT').textContent=isNew?'Add participant':'Edit '+r.id;$('del').hidden=isNew;FIELDS.forEach(([k])=>$('frm').elements[k].value=r[k]||'');dlg.showModal()}
+$('rows').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)open(rows.find(r=>r.id===b.dataset.id),false)});
+$('add').addEventListener('click',()=>{const n=rows.reduce((m,r)=>Math.max(m,parseInt(String(r.id).replace(/\D/g,''))||0),0)+1;open({id:'P'+String(n).padStart(3,'0'),status:'Screening',screened:iso(today)},true)});
+$('cancel').addEventListener('click',()=>dlg.close());
+$('del').addEventListener('click',()=>{rows=rows.filter(r=>r!==cur.r);store();dlg.close();render()});
+$('frm').addEventListener('submit',e=>{e.preventDefault();const o={};FIELDS.forEach(([k])=>o[k]=$('frm').elements[k].value.trim());if(cur.isNew)rows.push(o);else Object.assign(cur.r,o);store();dlg.close();render()});
+$('reset').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}rows=sample();render()});
+$('csv').addEventListener('click',()=>{const cols=FIELDS.map(f=>f[0]).concat(['next_visit','days_until','flag']);const q=v=>/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;const lines=[cols.join(',')].concat(rows.map(r=>{const c=calc(r);return cols.map(k=>q(String(k==='next_visit'?iso(c.next):k==='days_until'?(c.days??''):k==='flag'?c.flag:(r[k]??'')))).join(',')}));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='participants.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
+render();
+}
+</script>
+</body>
+</html>
